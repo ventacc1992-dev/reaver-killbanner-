@@ -5,67 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reaver Vandal Kill Banner</title>
 <style>
-  :root { --bg:#0f1923; --panel:#1b2733; --ink:#ece8e1; --accent:#b57cff; --size:min(300px, 70vw); }
+  :root { --panel:#161a22; --ink:#ece8e1; --accent:#b57cff; --size:min(300px, 70vw); --cut:calc(var(--size) * .19); }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; overflow:hidden; background:radial-gradient(ellipse at 50% 75%, #1d2a38, var(--bg) 70%);
-         color:var(--ink); font-family:"Trebuchet MS", system-ui, sans-serif; display:flex; flex-direction:column; align-items:center; }
-  body.shake { animation:shake .45s linear; }
-  body.shake-big { animation:shake-big .7s linear; }
-  @keyframes shake { 0%,100%{transform:none} 15%{transform:translate(-4px,2px)} 35%{transform:translate(4px,-3px)} 55%{transform:translate(-3px,-2px)} 75%{transform:translate(2px,3px)} }
-  @keyframes shake-big { 0%,100%{transform:none} 10%{transform:translate(-9px,5px)} 25%{transform:translate(8px,-6px)} 40%{transform:translate(-7px,-4px)} 55%{transform:translate(6px,5px)} 70%{transform:translate(-3px,-3px)} 85%{transform:translate(2px,2px)} }
+  body { margin:0; min-height:100vh; overflow:hidden; background:#05060a; color:var(--ink);
+         font-family:"Trebuchet MS", system-ui, sans-serif; display:flex; flex-direction:column; align-items:center; }
 
   .hud { margin-top:28px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; padding:0 12px; position:relative; z-index:5; }
-  .hud button { background:var(--panel); color:var(--ink); border:1px solid #33465a; padding:10px 18px; font:inherit; cursor:pointer; }
+  .hud button { background:var(--panel); color:var(--ink); border:1px solid #2c3544; padding:10px 18px; font:inherit; cursor:pointer; }
   .hud button[aria-pressed="true"] { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
   .hud button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   #kill { background:#ff4655; border-color:#ff4655; color:#fff; font-weight:bold; }
-  #status { margin:14px 0 0; min-height:1.4em; color:#9fb0c0; text-align:center; position:relative; z-index:5; }
+  #status { margin:14px 0 0; min-height:1.4em; color:#8d98a6; text-align:center; position:relative; z-index:5; }
 
-  .stage { flex:1; width:100%; display:grid; place-items:end center; padding-bottom:7vh; }
+  .stage { flex:1; width:100%; display:grid; place-items:center; padding-bottom:4vh; }
   .medal-wrap { position:relative; width:var(--size); height:var(--size); pointer-events:none; }
-  .medal-wrap > * { position:absolute; inset:0; }
+  .layer { position:absolute; inset:0; opacity:0; transform-origin:50% 50%; }
+  .layer img { width:100%; height:100%; display:block; }
 
-  /* the medal itself: slam in from large, overshoot small, settle, hold with a glow pulse, shrink out */
-  #medal { width:100%; height:100%; opacity:0; transform-origin:50% 52%; }
-  #medal.show { animation: slam var(--dur) linear forwards, pulse 1.1s ease-in-out .5s infinite; }
-  @keyframes slam {
-    0%   { opacity:0; transform:scale(2.1); filter:brightness(3) drop-shadow(0 0 0 #b57cff); animation-timing-function:cubic-bezier(.1,.9,.2,1); }
-    7%   { opacity:1; transform:scale(.9);  filter:brightness(2) drop-shadow(0 0 36px #d8b4ff); animation-timing-function:ease-out; }
-    13%  { transform:scale(1.06); filter:brightness(1.3) drop-shadow(0 0 26px #b57cff); }
-    19%  { transform:scale(1);    filter:brightness(1) drop-shadow(0 0 18px #b57cff); }
-    84%  { opacity:1; transform:scale(1); animation-timing-function:ease-in; }
-    100% { opacity:0; transform:scale(.88) translateY(8px); filter:brightness(1) drop-shadow(0 0 0 #b57cff); }
-  }
-  @keyframes pulse { 0%,100% { filter:brightness(1) drop-shadow(0 0 14px #b57cff); } 50% { filter:brightness(1.15) drop-shadow(0 0 26px #c9a0ff); } }
+  /* the emblem is the inside of the circle; the frame is everything outside it (same PNGs, split with CSS) */
+  .emblem img { clip-path:circle(var(--cut) at 50% 50%); }
+  .outer img  { -webkit-mask-image:radial-gradient(circle at 50% 50%, transparent calc(var(--cut) - .5px), #000 var(--cut));
+                        mask-image:radial-gradient(circle at 50% 50%, transparent calc(var(--cut) - .5px), #000 var(--cut)); }
+  .outer { filter:drop-shadow(0 0 5px rgba(181,124,255,.55)); }
 
-  /* white-violet flash behind the medal */
-  .flash { border-radius:50%; background:radial-gradient(circle, #fff 0%, #d8b4ff 25%, rgba(181,124,255,0) 65%); opacity:0; }
-  .flash.show { animation:flash .5s ease-out forwards; }
-  @keyframes flash { 0%{opacity:0; transform:scale(.4)} 12%{opacity:1; transform:scale(1.1)} 100%{opacity:0; transform:scale(1.9)} }
+  /* pink-to-red flash on the emblem only */
+  .tint { background:#ffb0b0; clip-path:circle(var(--cut) at 50% 50%); -webkit-mask-size:100% 100%; mask-size:100% 100%; }
 
-  /* shockwave rings */
-  .ring { border-radius:50%; border:3px solid #e6d2ff; opacity:0; box-shadow:0 0 18px #b57cff, inset 0 0 18px #b57cff; }
-  .ring.show { animation:ring .8s cubic-bezier(.1,.7,.3,1) forwards; }
-  .ring.r2.show { animation-delay:.12s; animation-duration:.95s; border-color:#b57cff; }
-  .ring.r3.show { animation-delay:.24s; animation-duration:1.1s; border-width:2px; }
-  @keyframes ring { 0%{opacity:0; transform:scale(.55)} 10%{opacity:.95} 100%{opacity:0; transform:scale(2.3)} }
+  /* light running once around the frame */
+  .glint { -webkit-mask-size:100% 100%; mask-size:100% 100%;
+           -webkit-mask-composite:source-in; mask-composite:intersect; }
+  .glint i { position:absolute; inset:-30%; background:conic-gradient(from 0deg, transparent 0 300deg, rgba(255,255,255,.95) 345deg, transparent 360deg); }
 
-  /* shine sweep, clipped to the medal's own shape */
-  .shine { -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center;
-           background:linear-gradient(105deg, transparent 38%, rgba(255,255,255,.95) 50%, transparent 62%); background-size:300% 100%; background-position:120% 0; opacity:0; mix-blend-mode:plus-lighter; }
-  .shine.show { animation:shine .75s ease-in-out .22s forwards; }
-  @keyframes shine { 0%{opacity:1; background-position:120% 0} 100%{opacity:1; background-position:-20% 0} }
+  /* ---- entrance: emblem pops, frame flashes in, emblem goes pink then red, smoke drifts off ---- */
+  .in .emblem { animation:emb .32s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes emb { 0%{opacity:0; transform:scale(.45)} 18%{opacity:1; transform:scale(.55)} 70%{transform:scale(1.05)} 100%{opacity:1; transform:scale(1)} }
 
-  /* sparks */
-  .spark { position:absolute; left:50%; top:50%; width:var(--w,4px); height:var(--w,4px); margin:-2px 0 0 -2px; border-radius:50%; background:#f1e3ff; box-shadow:0 0 8px 2px #b57cff; opacity:0;
-           animation:spark var(--t,.8s) cubic-bezier(.1,.8,.3,1) forwards; }
-  @keyframes spark { 0%{opacity:1; transform:translate(0,0) scale(1)} 100%{opacity:0; transform:translate(var(--x),var(--y)) scale(.2)} }
+  .in .outer { animation:frame .55s ease-out .07s both; }
+  @keyframes frame { 0%{opacity:0; transform:scale(.9); filter:brightness(1) drop-shadow(0 0 5px #b57cff)}
+                     25%{opacity:1; transform:scale(1); filter:brightness(1.55) drop-shadow(0 0 12px #d8b4ff)}
+                     100%{opacity:1; transform:scale(1); filter:brightness(1) drop-shadow(0 0 5px rgba(181,124,255,.55))} }
+
+  .in .tint { animation:tint .8s linear .1s both; }
+  @keyframes tint { 0%{opacity:0; background:#ffb0b0} 12%{opacity:.9; background:#ffb0b0} 38%{opacity:.55; background:#ffb0b0}
+                    56%{opacity:.22; background:#ffb0b0} 68%{opacity:.3; background:#ff3030} 75%{opacity:1; background:#ff2a2a}
+                    88%{opacity:0; background:#ff2a2a} 100%{opacity:0} }
+
+  .in .glint { animation:glint .65s ease-in-out .9s both; }
+  @keyframes glint { 0%{opacity:0; transform:rotate(0)} 15%{opacity:1} 85%{opacity:1} 100%{opacity:0; transform:rotate(360deg)} }
+
+  /* ---- exit: collapses fast ---- */
+  .out .layer { animation:vanish .18s ease-in forwards !important; }
+  @keyframes vanish { 0%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(.78)} }
+
+  /* purple smoke + specks */
+  .puff, .speck { position:absolute; left:50%; top:50%; opacity:0; border-radius:50%; animation:drift var(--t) ease-out var(--d) both; }
+  .puff  { width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+           background:radial-gradient(circle, rgba(150,70,255,1) 0%, rgba(110,40,210,.75) 50%, rgba(80,20,160,0) 75%); filter:blur(1.5px); }
+  .speck { width:var(--s); height:var(--s); margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2); background:#a35cff; box-shadow:0 0 6px #8a3cff; }
+  @keyframes drift { 0%{opacity:0; transform:translate(var(--x0),var(--y0)) scale(.4)} 18%{opacity:.95}
+                     100%{opacity:0; transform:translate(var(--x1),var(--y1)) scale(1.35)} }
 
   @media (prefers-reduced-motion: reduce) {
-    body.shake, body.shake-big { animation:none; }
-    #medal.show { animation:soft var(--dur) linear forwards; }
-    .flash, .ring, .shine, .spark { display:none; }
-    @keyframes soft { 0%{opacity:0} 8%,85%{opacity:1} 100%{opacity:0} }
+    .in .emblem, .in .outer { animation:soft .4s linear both; }
+    .in .tint, .in .glint, .puff, .speck { display:none; }
+    .out .layer { animation:soft-out .15s linear forwards !important; }
+    @keyframes soft { from{opacity:0} to{opacity:1} } @keyframes soft-out { from{opacity:1} to{opacity:0} }
   }
 </style>
 </head>
@@ -80,32 +84,33 @@
 
   <div class="stage">
     <div class="medal-wrap" id="wrap">
-      <div class="flash"></div>
-      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
-      <img id="medal" alt="" width="300" height="300">
-      <div class="shine"></div>
+      <div class="layer outer"><img id="outer" alt="" width="300" height="300"></div>
+      <div class="layer emblem"><img src="kill1.png" alt="" width="300" height="300"></div>
+      <div class="layer tint" id="tint"></div>
+      <div class="layer glint" id="glint"><i></i></div>
     </div>
   </div>
 
 <script>
   const SKIN_WEAPON = "Reaver Vandal";   // banner only plays with this equipped
   const STREAK_WINDOW_MS = 6000;         // kills within this window count as a multikill
-  const MEDALS = [1,2,3,4,5].map(n => ({ img:`kill${n}.png`, sfx:`kill${n}.mp3`, hold: n === 5 ? 6 : 3.2 }));
+  const MEDALS = [1,2,3,4,5].map(n => ({ img:`kill${n}.png`, sfx:`kill${n}.mp3`, hold: n === 5 ? 8 : 4 }));
   MEDALS.forEach(m => { new Image().src = m.img; const a = new Audio(m.sfx); a.preload = "auto"; });
 
   const wrap = document.getElementById("wrap");
-  const medal = document.getElementById("medal");
-  const shine = wrap.querySelector(".shine");
-  const fx = [...wrap.querySelectorAll(".flash, .ring")];
+  const outer = document.getElementById("outer");
+  const tint = document.getElementById("tint");
+  const glint = document.getElementById("glint");
   const status = document.getElementById("status");
-  let weapon = SKIN_WEAPON, streak = 0, lastKill = 0, audio = null, sparkTimer;
+  let weapon = SKIN_WEAPON, streak = 0, lastKill = 0, audio = null, enterTimer, holdTimer, showing = false;
+
+  // the tint and glint are shaped by the same artwork
+  tint.style.webkitMaskImage = tint.style.maskImage = "url(kill1.png)";
 
   document.querySelectorAll("[data-weapon]").forEach(b => b.addEventListener("click", () => {
     weapon = b.dataset.weapon;
     document.querySelectorAll("[data-weapon]").forEach(x => x.setAttribute("aria-pressed", x === b));
   }));
-
-  const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
   function registerKill() {
     const now = performance.now();
@@ -113,41 +118,37 @@
     lastKill = now;
     if (weapon !== SKIN_WEAPON) { status.textContent = `${weapon}: no banner. Equip the Reaver Vandal.`; return; }
     status.textContent = `${streak} kill${streak > 1 ? "s" : ""}`;
-    playMedal(streak);
-  }
-
-  function burstSparks(count) {
-    for (let i = 0; i < count; i++) {
-      const s = document.createElement("i");
-      s.className = "spark";
-      const ang = Math.random() * Math.PI * 2, dist = 110 + Math.random() * 130;
-      s.style.setProperty("--x", Math.cos(ang) * dist + "px");
-      s.style.setProperty("--y", Math.sin(ang) * dist + "px");
-      s.style.setProperty("--w", (2 + Math.random() * 4) + "px");
-      s.style.setProperty("--t", (.5 + Math.random() * .6) + "s");
-      wrap.appendChild(s);
-      s.addEventListener("animationend", () => s.remove());
-    }
-  }
-
-  function playMedal(n) {
-    const m = MEDALS[n - 1];
+    const m = MEDALS[streak - 1];
+    clearTimeout(enterTimer); clearTimeout(holdTimer);
     if (audio) audio.pause();
     audio = new Audio(m.sfx); audio.play().catch(() => {});
+    if (showing) { wrap.classList.remove("in"); wrap.classList.add("out"); enterTimer = setTimeout(() => enter(m), 150); }
+    else enter(m);
+  }
 
-    medal.src = m.img;
-    shine.style.webkitMaskImage = shine.style.maskImage = `url(${m.img})`;
-    medal.style.setProperty("--dur", m.hold + "s");
+  function enter(m) {
+    outer.src = m.img;
+    const mask = `url(${m.img}), radial-gradient(circle at 50% 50%, transparent var(--cut), #000 calc(var(--cut) + .5px))`;
+    glint.style.webkitMaskImage = glint.style.maskImage = mask;
+    wrap.classList.remove("in", "out"); void wrap.offsetWidth; wrap.classList.add("in");
+    showing = true;
+    spawnSmoke();
+    holdTimer = setTimeout(() => { wrap.classList.remove("in"); wrap.classList.add("out"); showing = false; }, m.hold * 1000);
+  }
 
-    fx.forEach(el => restart(el, "show"));
-    restart(medal, "show");
-    restart(shine, "show");
-    burstSparks(4 + n * 6);
-
-    // stronger kills hit harder
-    document.body.classList.remove("shake", "shake-big");
-    void document.body.offsetWidth;
-    if (n >= 3) document.body.classList.add(n === 5 ? "shake-big" : "shake");
+  function spawnSmoke() {
+    const W = wrap.offsetWidth, r = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < 14; i++) {
+      const puff = i < 7, el = document.createElement("i");
+      el.className = puff ? "puff" : "speck";
+      const ang = Math.random() * Math.PI * 2, d0 = W * r(.25, .38), d1 = W * r(.36, .55);
+      el.style.setProperty("--x0", Math.cos(ang) * d0 + "px"); el.style.setProperty("--y0", Math.sin(ang) * d0 + "px");
+      el.style.setProperty("--x1", Math.cos(ang + r(-.3, .3)) * d1 + "px"); el.style.setProperty("--y1", Math.sin(ang + r(-.3, .3)) * d1 * .8 - W * .04 + "px");
+      el.style.setProperty("--s", (puff ? W * r(.1, .2) : r(2, 5)) + "px");
+      el.style.setProperty("--d", r(.5, .75) + "s"); el.style.setProperty("--t", r(.6, .95) + "s");
+      wrap.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+    }
   }
 
   document.getElementById("kill").addEventListener("click", registerKill);
